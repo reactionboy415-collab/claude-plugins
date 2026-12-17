@@ -14,6 +14,7 @@ drops whole body-text lines at page scale and reads shaded Example boxes badly; 
 recovers both. Both binaries are compiled on first use from the .swift sources next to this file.
 """
 import json, os, subprocess, sys
+from safe_output import write_text
 
 SCRIPTS = os.path.dirname(os.path.abspath(__file__))
 RUN_DIR = os.getcwd()
@@ -124,7 +125,7 @@ def cut(name, verbose=False):
     lines = ocr(name)
     rects = [r for r in meta['rects'] if r['hcss'] <= MAX_RECT_H_CSS]
     out = assign(lines, rects)
-    json.dump(out, open(os.path.join(PAGES, name + '.cut.json'), 'w'), indent=1, ensure_ascii=False)
+    write_text(os.path.join(PAGES, name + '.cut.json'), json.dumps(out, indent=1, ensure_ascii=False))
     if verbose:
         for tok, v in sorted(out.items(), key=lambda kv: int(kv[0].split('/')[0])):
             print(tok, 'rects', v['nrects'], 'words', v['nwords'], 'lines', len(v['lines']))
@@ -139,7 +140,7 @@ def recut(name, tok, scale=2.0):
     if os.path.exists(cache):
         return json.load(open(cache))
     r = _recut(name, tok, scale)
-    json.dump(r, open(cache, 'w'), ensure_ascii=False)
+    write_text(cache, json.dumps(r, ensure_ascii=False))
     return r
 
 def _recut(name, tok, scale=2.0):
